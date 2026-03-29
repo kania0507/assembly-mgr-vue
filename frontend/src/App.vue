@@ -1,6 +1,4 @@
 <template>
-  <MainLayout />
-  <NavBar />
   <router-view />
 </template>
 

@@ -2,19 +2,22 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 const routes = [
-  { path: '/login', component: () => import('../views/LoginView.vue') },
-
-  { path: '/', redirect: '/workstations' },
-
   {
-    path: '/workstations',
-    component: () => import('../views/WorkstationsView.vue'),
-    meta: { auth: true }
+    path: '/login',
+    component: () => import('../views/LoginView.vue')
   },
+
   {
-    path: '/allocations',
-    component: () => import('../views/AllocationsView.vue'),
-    meta: { auth: true }
+    path: '/',
+    component: () => import('../layouts/MainLayout.vue'),
+    meta: { auth: true },
+    children: [
+      { path: '', redirect: '/workstations' },
+      { path: 'workstations', component: () => import('../views/WorkstationsView.vue') },
+      { path: 'assembly-lines', component: () => import('../views/AssemblyLinesView.vue') },
+      { path: 'allocations', component: () => import('../views/AllocationsView.vue') },
+      { path: 'products', component: () => import('../views/ProductsView.vue') }
+    ]
   }
 ]
 

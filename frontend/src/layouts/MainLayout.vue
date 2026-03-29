@@ -1,17 +1,22 @@
 <template>
   <div class="layout">
     <aside class="sidebar">
-      <router-link to="/dashboard">Dashboard</router-link>
       <router-link to="/workstations">Workstations</router-link>
       <router-link to="/assembly-lines">Assembly Lines</router-link>
       <router-link to="/allocations">Allocations</router-link>
+      <router-link to="/products">Products</router-link>
     </aside>
 
     <main class="content">
+      <NavBar />
       <router-view />
     </main>
   </div>
 </template>
+
+<script setup lang="ts">
+import NavBar from '../components/NavBar.vue'
+</script>
 
 <style scoped>
 .layout {

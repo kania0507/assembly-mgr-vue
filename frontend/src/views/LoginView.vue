@@ -34,6 +34,6 @@ const submit = async () => {
     password: password.value
   })
 
-  router.push('/dashboard')
+  router.push('/workstations')
 }
 </script>
