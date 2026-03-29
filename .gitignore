@@ -1,0 +1,21 @@
+# node
+node_modules
+**/node_modules
+
+# build
+dist
+frontend/dist
+
+# env
+.env
+.env.*
+
+# logs
+logs
+*.log
+
+# system
+.DS_Store
+
+# IDE
+.vscode
