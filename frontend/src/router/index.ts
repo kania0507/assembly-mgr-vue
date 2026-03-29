@@ -4,12 +4,18 @@ import { useAuthStore } from '../stores/auth'
 const routes = [
   { path: '/login', component: () => import('../views/LoginView.vue') },
 
-  { path: '/', redirect: '/dashboard' },
+  { path: '/', redirect: '/workstations' },
 
-  // { path: '/dashboard', component: () => import('../views/DashboardView.vue'), meta: { auth: true } },
-  { path: '/workstations', component: () => import('../views/WorkstationsView.vue'), meta: { auth: true } },
-  // { path: '/assembly-lines', component: () => import('../views/AssemblyLinesView.vue'), meta: { auth: true } },
-  { path: '/allocations', component: () => import('../views/AllocationsView.vue'), meta: { auth: true } }
+  {
+    path: '/workstations',
+    component: () => import('../views/WorkstationsView.vue'),
+    meta: { auth: true }
+  },
+  {
+    path: '/allocations',
+    component: () => import('../views/AllocationsView.vue'),
+    meta: { auth: true }
+  }
 ]
 
 const router = createRouter({
@@ -17,14 +23,10 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach(async (to) => {
+router.beforeEach((to) => {
   const auth = useAuthStore()
 
-  if (!auth.user) {
-    await auth.fetchMe()
-  }
-
-  if (to.meta.auth && !auth.user) {
+  if (to.meta.auth && !auth.token) {
     return '/login'
   }
 })

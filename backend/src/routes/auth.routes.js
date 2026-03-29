@@ -12,4 +12,9 @@ const loginLimiter = rateLimit({
 router.post("/register", register);
 router.post("/login", loginLimiter, login); // brute force
 
+router.post('/logout', (req, res) => {
+  // opcjonalnie: blacklist token (bardziej zaawansowane)
+  res.json({ message: 'Logged out' })
+})
+
 export default router;

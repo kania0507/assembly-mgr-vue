@@ -18,16 +18,22 @@ import { ref } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import BaseInput from '../components/ui/BaseInput.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
 const store = useAuthStore()
 
 const email = ref('')
 const password = ref('')
+
+
 
 const submit = async () => {
   await store.login({
     email: email.value,
     password: password.value
   })
+
+  router.push('/dashboard')
 }
 </script>
