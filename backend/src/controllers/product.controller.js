@@ -3,22 +3,22 @@ import prisma from "../prisma.js";
 
 /*
   =========================
-  VALIDATION SCHEMAS
+  SCHEMAS (VALIDATION + SANITIZATION)
   =========================
 */
 
 const createProductSchema = z.object({
-  name: z.string().min(1),
+  name: z.string().min(1).transform(v => v.trim()),
 });
 
 const updateProductSchema = z.object({
-  name: z.string().min(1).optional(),
+  name: z.string().min(1).transform(v => v.trim()).optional(),
   active: z.boolean().optional(),
 });
 
 /*
   =========================
-  GET ALL PRODUCTS
+  GET ALL
   =========================
 */
 
@@ -36,7 +36,7 @@ export const getAllProducts = async (req, res, next) => {
 
 /*
   =========================
-  GET PRODUCT BY ID
+  GET BY ID
   =========================
 */
 
@@ -52,12 +52,6 @@ export const getProductById = async (req, res, next) => {
       return res.status(404).json({ error: "Product not found" });
     }
 
-  if (existing.lines.length > 0) {
-    return res.status(400).json({
-      error: "Cannot delete product with assembly lines",
-  });
-  }
-
     res.json(product);
   } catch (error) {
     next(error);
@@ -66,7 +60,7 @@ export const getProductById = async (req, res, next) => {
 
 /*
   =========================
-  CREATE PRODUCT (ADMIN)
+  CREATE
   =========================
 */
 
@@ -78,10 +72,8 @@ export const createProduct = async (req, res, next) => {
       return res.status(400).json({ error: "Invalid input data" });
     }
 
-    const { name } = parsed.data;
-
     const product = await prisma.product.create({
-      data: { name },
+      data: parsed.data,
     });
 
     res.status(201).json(product);
@@ -92,7 +84,7 @@ export const createProduct = async (req, res, next) => {
 
 /*
   =========================
-  UPDATE PRODUCT (ADMIN)
+  UPDATE
   =========================
 */
 
@@ -108,19 +100,12 @@ export const updateProduct = async (req, res, next) => {
 
     const existing = await prisma.product.findUnique({
       where: { id },
-      // include: { lines: true },
     });
 
     if (!existing) {
       return res.status(404).json({ error: "Product not found" });
     }
-/*
-  if (existing.lines.length > 0) {
-    return res.status(400).json({
-      error: "Cannot delete product with assembly lines",
-    });
-  }
-*/
+
     const updated = await prisma.product.update({
       where: { id },
       data: parsed.data,
@@ -134,7 +119,7 @@ export const updateProduct = async (req, res, next) => {
 
 /*
   =========================
-  DELETE PRODUCT (ADMIN)
+  DELETE
   =========================
 */
 

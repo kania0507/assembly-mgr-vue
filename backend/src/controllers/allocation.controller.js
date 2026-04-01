@@ -14,6 +14,10 @@ export const getAllocations = async (req, res, next) => {
       ? Number(req.query.productId)
       : undefined;
 
+if (productId && isNaN(productId)) {
+  return res.status(400).json({ error: "Invalid productId" });
+}
+
     const assemblyLineId = req.query.assemblyLineId
       ? Number(req.query.assemblyLineId)
       : undefined;

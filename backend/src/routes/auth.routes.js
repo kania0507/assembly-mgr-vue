@@ -1,20 +1,24 @@
 import { Router } from "express";
-import { register, login } from "../controllers/auth.controller.js";
+import { register, login, me, refresh, logout } from "../controllers/auth.controller.js";
 import rateLimit from "express-rate-limit";
+import { authenticateToken } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: 100,
 });
 
+// PUBLIC
 router.post("/register", register);
-router.post("/login", loginLimiter, login); // brute force
+router.post("/login", loginLimiter, login);
+router.post("/refresh", refresh);
+router.post('/logout', logout)
 
-router.post('/logout', (req, res) => {
-  // opcjonalnie: blacklist token (bardziej zaawansowane)
-  res.json({ message: 'Logged out' })
-})
+// AUTH USER
+router.get("/me", authenticateToken, me);
+
+
 
 export default router;

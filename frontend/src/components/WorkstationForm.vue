@@ -1,9 +1,10 @@
 <template>
-  <form @submit.prevent="handleSubmit">
-    <BaseInput v-model="form.name" />
+  <form @submit.prevent="submit">
+    <BaseInput v-model="form.name" placeholder="Name" />
+    <BaseInput v-model="form.shortName" placeholder="Short name" />
 
     <BaseButton :loading="loading">
-      {{ isEdit ? 'Update' : 'Create' }}
+      Save
     </BaseButton>
   </form>
 </template>
@@ -13,28 +14,29 @@ import { reactive, watch } from 'vue'
 import BaseInput from './ui/BaseInput.vue'
 import BaseButton from './ui/BaseButton.vue'
 
-const props = defineProps<{
-  modelValue?: any
-  loading: boolean
-}>()
+const props = defineProps({
+  modelValue: Object,
+  loading: Boolean
+})
 
 const emit = defineEmits(['submit'])
 
 const form = reactive({
-  name: ''
+  name: '',
+  shortName: ''
 })
 
-const isEdit = !!props.modelValue
+watch(() => props.modelValue, (val) => {
+  if (val) {
+    form.name = val.name || ''
+    form.shortName = val.shortName || ''
+  } else {
+    form.name = ''
+    form.shortName = ''
+  }
+}, { immediate: true })
 
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val) form.name = val.name
-  },
-  { immediate: true }
-)
-
-const handleSubmit = () => {
+const submit = () => {
   emit('submit', { ...form })
 }
 </script>

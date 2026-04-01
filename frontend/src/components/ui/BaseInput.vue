@@ -1,14 +1,7 @@
-<template>
-  <input
-    :value="modelValue"
-    @input="onInput"
-    class="input"
-  />
-</template>
-
 <script setup lang="ts">
 const props = defineProps<{
   modelValue: string
+  type?: string
 }>()
 
 const emit = defineEmits(['update:modelValue'])
@@ -19,9 +12,11 @@ const onInput = (e: Event) => {
 }
 </script>
 
-<style scoped>
-.input {
-  padding: 0.5rem;
-  border: 1px solid #ccc;
-}
-</style>
+<template>
+  <input
+    :type="type || 'text'"
+    :value="modelValue"
+    @input="onInput"
+    class="input"
+  />
+</template>

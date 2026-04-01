@@ -6,7 +6,6 @@ const routes = [
     path: '/login',
     component: () => import('../views/LoginView.vue')
   },
-
   {
     path: '/',
     component: () => import('../layouts/MainLayout.vue'),
@@ -26,12 +25,25 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
 
-  if (to.meta.auth && !auth.token) {
+  if (!auth.user) {
+    try {
+      await auth.fetchUser()
+    } catch {
+      // ignorujemy – user może być niezalogowany
+    }
+  }
+
+  if (to.meta.auth && !auth.user) {
     return '/login'
   }
+
+  if (to.meta.role && auth.user?.role !== to.meta.role) {
+    return '/'
+  }
 })
+
 
 export default router

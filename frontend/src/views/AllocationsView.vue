@@ -2,39 +2,62 @@
   <div class="page">
     <h1>Allocations</h1>
 
-    <!-- FILTERS -->
-    <div class="filters">
-      <BaseInput v-model="productId" placeholder="Product ID" />
-      <BaseInput v-model="assemblyLineId" placeholder="Assembly Line ID" />
+    <!-- CREATE -->
+    <div class="section">
+      <h2>Add Allocation</h2>
 
-      <BaseButton @click="applyFilters">
-        Apply Filters
-      </BaseButton>
-    </div>
+      <select v-model.number="form.assemblyLineId">
+        <option disabled value="">Select line</option>
+        <option v-for="l in lines" :key="l.id" :value="l.id">
+          {{ l.name }}
+        </option>
+      </select>
 
-    <!-- SORT -->
-    <div class="sort">
-      <BaseButton @click="toggleSort">
-        Sort: {{ store.sort }}
+      <select v-model.number="form.workstationId">
+        <option disabled value="">Select workstation</option>
+        <option v-for="w in workstations" :key="w.id" :value="w.id">
+          {{ w.name }}
+        </option>
+      </select>
+
+      <BaseButton @click="create" :loading="store.actionLoading" :disabled="store.actionLoading">
+        Add
       </BaseButton>
     </div>
 
     <!-- LIST -->
-    <BaseSpinner v-if="store.loading" />
+    <div v-if="store.loading">
+      <BaseSpinner />
+    </div>
+    <ul class="list" v-else>
+      <li v-for="a in store.items" :key="a.id">
+        <div v-if="editingId !== a.id">
+          {{ a.assemblyLine?.name || '-' }} →
+          {{ a.workstation?.name || '-' }}
 
-    <ul v-if="!store.loading">
-      <li v-for="a in store.items" :key="a.id" class="item">
-        <span>
-          {{ a.workstationId }} → {{ a.assemblyLineId }}
-        </span>
+          <BaseButton @click="startEdit(a)">Edit</BaseButton>
 
-        <BaseButton
-          variant="danger"
-          :loading="store.actionLoading"
-          @click="remove(a.id)"
-        >
-          Delete
-        </BaseButton>
+          <BaseButton variant="danger" @click="remove(a.id)">
+            Delete
+          </BaseButton>
+        </div>
+
+        <div v-else>
+          <select v-model="editForm.assemblyLineId">
+            <option v-for="l in lines" :key="l.id" :value="l.id">
+              {{ l.name }}
+            </option>
+          </select>
+
+          <select v-model="editForm.workstationId">
+            <option v-for="w in workstations" :key="w.id" :value="w.id">
+              {{ w.name }}
+            </option>
+          </select>
+
+          <BaseButton @click="saveEdit(a.id)">Save</BaseButton>
+          <BaseButton @click="cancelEdit">Cancel</BaseButton>
+        </div>
       </li>
     </ul>
 
@@ -56,66 +79,87 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useAllocationsStore } from '../stores/allocations'
-
+import { useAssemblyLinesStore } from '../stores/assemblyLines'
+import { useWorkstationsStore } from '../stores/workstations'
 import BaseButton from '../components/ui/BaseButton.vue'
-import BaseInput from '../components/ui/BaseInput.vue'
 import BaseSpinner from '../components/ui/BaseSpinner.vue'
 
 const store = useAllocationsStore()
+const linesStore = useAssemblyLinesStore()
+const wsStore = useWorkstationsStore()
 
-const productId = ref('')
-const assemblyLineId = ref('')
+const lines = ref<any[]>([])
+const workstations = ref<any[]>([])
 
-onMounted(() => {
-  store.fetchAll()
+const form = ref({
+  assemblyLineId: null as number | null,
+  workstationId: null as number | null
 })
 
-const applyFilters = () => {
-  store.setFilters({
-    productId: productId.value,
-    assemblyLineId: assemblyLineId.value
-  })
+const editingId = ref<number | null>(null)
+
+const editForm = ref({
+  assemblyLineId: null as number | null,
+  workstationId: null as number | null
+})
+
+onMounted(async () => {
+  await store.fetchAll()
+  await linesStore.fetchAll()
+  await wsStore.fetchAll()
+
+  lines.value = linesStore.items
+  workstations.value = wsStore.items
+})
+
+const create = async () => {
+  await store.create(form.value)
+
+  // reset form
+  form.value.assemblyLineId = ''
+  form.value.workstationId = ''
 }
 
-const toggleSort = () => {
-  store.setSort(store.sort === 'asc' ? 'desc' : 'asc')
-}
+const remove = (id: number) => store.remove(id)
 
-const next = () => {
-  store.setPage(store.page + 1)
-}
+const startEdit = (a: any) => {
+  editingId.value = a.id
 
-const prev = () => {
-  if (store.page > 1) {
-    store.setPage(store.page - 1)
+  editForm.value = {
+    assemblyLineId: a.assemblyLineId,
+    workstationId: a.workstationId
   }
 }
 
-const remove = async (id: string) => {
-  await store.remove(id)
+const saveEdit = async (id: number) => {
+  try {
+    await store.update(id, editForm.value)
+    editingId.value = null
+  } catch {}
+}
+
+const cancelEdit = () => {
+  editingId.value = null
+}
+
+const next = () => {
+  store.page++
+  store.fetchAll()
+}
+
+const prev = () => {
+  store.page--
+  store.fetchAll()
 }
 </script>
 
 <style scoped>
-.page {
-  max-width: 900px;
+.list {
+  list-style: none;
+  padding: 0;
 }
 
-.filters {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.item {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-}
-
-.pagination {
-  margin-top: 1rem;
-  display: flex;
-  gap: 1rem;
+.section {
+  margin-bottom: 20px;
 }
 </style>

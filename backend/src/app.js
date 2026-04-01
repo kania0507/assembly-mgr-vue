@@ -2,59 +2,49 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import cookieParser from "cookie-parser";
+import csrf from "csurf";
+import { sanitizeInput } from "./middleware/sanitize.middleware.js";
 
 import authRoutes from "./routes/auth.routes.js";
-import healthRoutes from "./routes/health.routes.js";
-import { authenticateToken } from "./middleware/authMiddleware.js";
-import { errorHandler } from "./middleware/error.middleware.js";
-
-import productRoutes from "./routes/product.routes.js";
-import workstationRoutes from "./routes/workstation.routes.js";
-import assemblyLineRoutes from "./routes/assemblyLine.routes.js";
-import allocationRoutes from "./routes/allocation.routes.js";
 
 const app = express();
 
-// Security middleware
 app.use(helmet());
 
-app.use(
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 1000,
-    standardHeaders: true,
-    legacyHeaders: false,
-    skip: (req) => req.method === 'OPTIONS'
-  })
-);
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}));
 
-app.use(
-  cors({
-    origin: true, // "http://localhost:4200",
-    credentials: true,
-  })
-);
-
-// JSON parser
 app.use(express.json());
+app.use(cookieParser());
 
-// Routes
-app.use("/api/health", healthRoutes);
-app.use("/api/auth", authRoutes);
-
-app.get("/api/protected", authenticateToken, (req, res) => {
-  res.json({
-    message: "Access granted",
-    user: req.user,
-  });
+// CSRF (cookie-based)
+const csrfProtection = csrf({
+  cookie: {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: false // true na HTTPS
+  }
 });
 
-app.use("/api/products", productRoutes);
-app.use("/api/workstations", workstationRoutes);
-app.use("/api/assembly-lines", assemblyLineRoutes);
-app.use("/api/allocations", allocationRoutes);
+// endpoint do pobrania tokena (MUSI być przed csrf)
+app.get("/api/csrf", csrfProtection, (req, res) => {
+  res.json({ csrfToken: req.csrfToken() });
+});
 
-// Error handler
-app.use(errorHandler);
+// CSRF tylko dla mutacji
+app.use("/api", (req, res, next) => {
+  if (req.method === "GET") return next();
+  return csrfProtection(req, res, next);
+});
+
+// sanitize
+app.use(sanitizeInput);
+
+
+// ROUTES
+app.use("/api/auth", authRoutes);
 
 export default app;

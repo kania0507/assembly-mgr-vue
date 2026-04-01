@@ -3,8 +3,16 @@
     <h1>Login</h1>
 
     <form @submit.prevent="submit">
-      <BaseInput v-model="email" />
-      <BaseInput v-model="password" />
+      <BaseInput
+  v-model="email"
+  type="email"
+  placeholder="Email"
+/>
+      <BaseInput
+  v-model="password"
+  type="password"
+  placeholder="Password"
+/>
 
       <BaseButton :loading="store.loading">
         Login
