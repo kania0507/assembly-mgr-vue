@@ -25,8 +25,15 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async logout() {
-      await api.logout()
-      this.user = null
+      try {
+        await api.logout()
+      } finally {
+        this.user = null
+        window.location.href = '/login'
+      }
     }
+  },
+  getters: {
+    isAdmin: (state) => state.user?.role === 'ADMIN'
   }
 })

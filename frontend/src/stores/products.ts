@@ -35,22 +35,20 @@ export const useProductsStore = defineStore('products', {
       }
     },
 
-    async update(id: number, payload: any) {
-      this.actionLoading = true
+async update(id: number, payload: any) {
+  const toast = useToast()
+  this.actionLoading = true
 
-      try {
-        const updated = await api.updateProduct(id, payload)
-
-        const idx = this.items.findIndex(i => Number(i.id) === Number(id))
-        if (idx !== -1) {
-          this.items[idx] = updated
-        }
-
-        return updated
-      } finally {
-        this.actionLoading = false
-      }
-    },
+  try {
+    await api.updateProduct(id, payload)
+    await this.fetchAll()
+    toast.success('Updated')
+  } catch (err: any) {
+    toast.error(err.response?.data?.error || 'Update failed')
+  } finally {
+    this.actionLoading = false
+  }
+},
 
     async remove(id: number) {
       this.actionLoading = true
