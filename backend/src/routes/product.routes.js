@@ -1,24 +1,26 @@
 import { Router } from "express";
 import {
-  getAllProducts,
   getProductById,
+  getAllProducts,
   createProduct,
   updateProduct,
   deleteProduct,
 } from "../controllers/product.controller.js";
 
-import { authenticateToken } from "../middleware/authMiddleware.js";
-import { authorizeRole } from "../middleware/roleMiddleware.js";
+import {
+  authenticateToken,
+  requireAdmin,
+} from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-// USER & ADMIN
+// USER + ADMIN (READ)
 router.get("/", authenticateToken, getAllProducts);
 router.get("/:id", authenticateToken, getProductById);
 
 // ADMIN ONLY
-router.post("/", authenticateToken, authorizeRole("ADMIN"), createProduct);
-router.put("/:id", authenticateToken, authorizeRole("ADMIN"), updateProduct);
-router.delete("/:id", authenticateToken, authorizeRole("ADMIN"), deleteProduct);
+router.post("/", authenticateToken, requireAdmin, createProduct);
+router.put("/:id", authenticateToken, requireAdmin, updateProduct);
+router.delete("/:id", authenticateToken, requireAdmin, deleteProduct);
 
 export default router;

@@ -16,12 +16,12 @@ export const createAllocation = async (payload: any) => {
   return data
 }
 
-export const updateAllocation = async (id: string, payload: any) => {
+export const updateAllocation = async (id: Number, payload: any) => {
   const { data } = await api.put(`/allocations/${id}`, payload)
   return data
 }
 
-export const deleteAllocation = async (id: string) => {
+export const deleteAllocation = async (id: Number) => {
   const { data } = await api.delete(`/allocations/${id}`)
   return data
 }

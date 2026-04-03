@@ -1,9 +1,44 @@
+<template>
+  <div>
+    <h1>Products</h1>
+
+    <!-- CREATE -->
+    <div v-if="auth.isAdmin">
+      <BaseInput v-model="newName" placeholder="Product name" />
+      <BaseButton v-if="auth.isAdmin" @click="createProduct">Add</BaseButton>
+    </div>
+
+    <div v-if="store.loading">Loading...</div>
+
+    <ul v-else>
+      <li v-for="p in store.items" :key="p.id">
+        
+        <div v-if="editingId !== p.id">
+          {{ p.name }}
+
+          <BaseButton v-if="auth.isAdmin" @click="startEdit(p)">Edit</BaseButton>
+
+          <BaseButton v-if="auth.isAdmin" variant="danger" @click="remove(p.id)">Delete</BaseButton>
+        </div>
+
+        <div v-else>
+          <input v-model="editName" />
+          <button @click="saveEdit(p.id)">Save</button>
+          <button @click="editingId = null">Cancel</button>
+        </div>
+
+      </li>
+    </ul>
+  </div>
+</template>
+
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useProductsStore } from '../stores/products'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '../stores/auth'
 import BaseButton from '../components/ui/BaseButton.vue'
+import BaseInput from '../components/ui/BaseInput.vue'
 
 const auth = useAuthStore()
 const store = useProductsStore()
@@ -61,37 +96,3 @@ const remove = async (id: number) => {
 
 onMounted(load)
 </script>
-
-<template>
-  <div>
-    <h1>Products</h1>
-
-    <!-- CREATE -->
-    <div v-if="auth.isAdmin">
-      <input v-model="newName" placeholder="Product name" />
-      <BaseButton v-if="auth.isAdmin" @click="createProduct">Add</BaseButton>
-    </div>
-
-    <div v-if="store.loading">Loading...</div>
-
-    <ul v-else>
-      <li v-for="p in store.items" :key="p.id">
-        
-        <div v-if="editingId !== p.id">
-          {{ p.name }}
-
-          <BaseButton v-if="auth.isAdmin" @click="startEdit(p)">Edit</BaseButton>
-
-          <BaseButton v-if="auth.isAdmin" variant="danger" @click="remove(p.id)">Delete</BaseButton>
-        </div>
-
-        <div v-else>
-          <input v-model="editName" />
-          <button @click="saveEdit(p.id)">Save</button>
-          <button @click="editingId = null">Cancel</button>
-        </div>
-
-      </li>
-    </ul>
-  </div>
-</template>

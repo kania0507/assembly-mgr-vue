@@ -150,6 +150,39 @@ export const updateAllocationSort = async (req, res, next) => {
 };
 
 /*
+  UPDATE ALLOCATION
+*/
+export const updateAllocation = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+
+    const parsed = updateAllocationSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid input data" });
+    }
+
+    const existing = await prisma.aLAssLineWStationAllocation.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      return res.status(404).json({ error: "Allocation not found" });
+    }
+
+    const updated = await prisma.aLAssLineWStationAllocation.update({
+      where: { id },
+      data: parsed.data,
+    });
+
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+};
+
+
+/*
   =========================
   DELETE
   =========================

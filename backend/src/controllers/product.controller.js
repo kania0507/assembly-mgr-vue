@@ -89,6 +89,7 @@ export const createProduct = async (req, res, next) => {
 */
 
 export const updateProduct = async (req, res, next) => {
+  console.log('UPDATE BCKEND:', req.params.id)
   try {
     const id = Number(req.params.id);
 
@@ -110,7 +111,7 @@ export const updateProduct = async (req, res, next) => {
       where: { id },
       data: parsed.data,
     });
-
+    console.log('UPDATE BCKEND:', updated.data)
     res.json(updated);
   } catch (error) {
     next(error);

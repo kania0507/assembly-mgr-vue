@@ -42,8 +42,6 @@ export const useAllocationsStore = defineStore('allocations', {
     }
     },
 
-
-
     async create(payload: any) {
       const toast = useToast()
       this.actionLoading = true
@@ -55,10 +53,10 @@ export const useAllocationsStore = defineStore('allocations', {
 
         toast.success('Allocation created')
 
-        return created // 👈 dodaj
+        return created 
       } catch (err: any) {
         toast.error(err.response?.data?.error || 'Create failed')
-        throw err // 👈 KLUCZOWE
+        throw err
       } finally {
         this.actionLoading = false
       }
@@ -70,12 +68,11 @@ export const useAllocationsStore = defineStore('allocations', {
 
       try {
         await api.updateAllocation(id, payload)
-
-        await this.fetchAll() // kluczowe
-
+        await this.fetchAll()
         toast.success('Updated')
       } catch (err: any) {
         toast.error(err.response?.data?.error || 'Update failed')
+        throw err
       } finally {
         this.actionLoading = false
       }

@@ -10,11 +10,11 @@ export const createProduct = async (payload: any) => {
   return data
 }
 
-export const updateProduct = async (id: string, payload: any) => {
+export const updateProduct = async (id: Number, payload: any) => {
   const { data } = await api.put(`/products/${id}`, payload)
   return data
 }
 
-export const deleteProduct = async (id: string) => {
+export const deleteProduct = async (id: Number) => {
   await api.delete(`/products/${id}`)
 }

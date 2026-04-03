@@ -43,6 +43,12 @@ app.use("/api", (req, res, next) => {
 // sanitize
 app.use(sanitizeInput);
 
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 1000,
+});
+
+app.use("/api", limiter);
 
 // ROUTES
 app.use("/api/auth", authRoutes);

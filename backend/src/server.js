@@ -12,13 +12,13 @@ import { authenticateToken } from "./middleware/authMiddleware.js";
 
 const PORT = 3000;
 
-// PUBLIC
-// app.use("/api/auth", authRoutes);
+// PUBLIC (login/register)
+app.use("/api/auth", authRoutes);
 
-// GLOBAL AUTH
-// app.use("/api", authenticateToken);
+// WSZYSTKO PONIŻEJ WYMAGA LOGINU
+app.use("/api", authenticateToken);
 
-// PRIVATE
+// PRIVATE ROUTES
 app.use("/api/workstations", workstationRoutes);
 app.use("/api/assembly-lines", assemblyLineRoutes);
 app.use("/api/allocations", allocationRoutes);
@@ -26,12 +26,6 @@ app.use("/api/products", productRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 // ERROR HANDLER
-/*
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: err.message || "Internal server error" });
-});
-*/
 app.use((err, req, res, next) => {
   console.error(err);
 
@@ -50,3 +44,12 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+
+// ERROR HANDLER
+/*
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: err.message || "Internal server error" });
+});
+*/

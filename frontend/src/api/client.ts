@@ -35,7 +35,7 @@ api.interceptors.response.use(
   async (err) => {
     const original = err.config
 
-    // ❗ NIE próbuj refresh dla auth endpointów
+    // nie dla refresh dla auth endpointów
     const isAuthRoute = original.url?.includes('/auth/')
 
     if (
@@ -46,9 +46,11 @@ api.interceptors.response.use(
       original._retry = true
 
       try {
+        console.log('❌ REFRESH FAIL → LOGIN')
         await api.post('/auth/refresh')
         return api(original)
       } catch {
+        console.log('❌ REFRESH FAIL → LOGIN')
         window.location.href = '/login'
       }
     }
